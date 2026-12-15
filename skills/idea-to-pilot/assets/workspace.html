@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>试样对照台 · 从想法到试样</title>
+<style>
+:root{--ink:#163d46;--text:#20434b;--weak:#516b73;--edge:#cddbdc;--teal:#006e68;--table:#e7eeee;--paper:#fff;--pin:#ffda72;--amber:#975006;font:15px/1.55 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--text);background:#f6f9f9}
+*{box-sizing:border-box}
+body,h1,h2,p,figure,ul{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select,button{min-width:0}
+button,select{cursor:pointer}
+button{background:white;border:1px solid #bbcdcf;border-radius:7px;min-height:38px;padding:.4rem .78rem;font-size:.93rem;font-weight:600;line-height:1.4}
+button:hover:not(:disabled),button.picked{border-color:var(--teal);color:#00534f;background:#e7f5f3}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:3px solid #118eaa;outline-offset:3px}
+:where(input,textarea,select){border:1px solid var(--edge);padding:.53rem .7rem;border-radius:6px;background:#fff;width:100%}
+input::placeholder,textarea::placeholder{color:#657e83}
+textarea{display:block;resize:vertical;line-height:1.6}
+button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+button.primary:hover:not(:disabled){background:#005753;color:white}
+button.ghost{border-color:transparent;background:none}
+[hidden]{display:none!important}
+.bar,.actions,.brand,.tools,.heading,.row,.choices,.clip,.numbers{display:flex;align-items:center;gap:10px}
+.bar,.heading,.tools,.numbers{justify-content:space-between}
+.bar{padding:14px clamp(16px,3.2vw,60px);background:var(--paper);border-bottom:1px solid var(--edge);flex-wrap:wrap}
+.brand svg{width:33px;height:33px}
+h1{font-size:1.29rem;font-weight:720;letter-spacing:.01em}
+.small,small{font-size:.85rem;color:var(--weak)}
+.actions{flex-wrap:wrap;gap:7px}
+.actions .small{margin-right:10px}
+main{max-width:1880px;margin:0 auto;padding:clamp(18px,2.4vw,37px) clamp(14px,3.2vw,60px) 18px}
+.brief{display:grid;grid-template-columns:minmax(210px,1fr) minmax(260px,2fr);gap:24px;padding-bottom:22px}
+label,.label{font-weight:650;font-size:.92rem;display:block}
+.brief label{font-size:.87rem;color:var(--weak)}
+.brief :is(input,textarea){display:block;line-height:1.55;resize:none;overflow:hidden;background:transparent;color:var(--ink);border-radius:0;border:0;border-bottom:1px solid #bdcdce;padding:6px 0;font-size:clamp(17px,1.33vw,22px);font-weight:620}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,25%,386px);background:var(--paper);border:1px solid var(--edge);border-radius:13px;overflow:hidden}
+.board{min-width:0;display:flex;flex-direction:column}
+.tools{padding:13px 19px;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--edge)}
+h2{font-size:1.02rem;line-height:1.45}
+.figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:auto;background:radial-gradient(#c7d5d5 .8px,transparent .85px) 0 0/15px 15px,var(--table)}
+figure{padding:16px;display:flex;flex-direction:column;gap:11px;min-width:0}
+figure+figure{border-left:1px dashed #a2baba}
+.heading{flex-wrap:wrap;gap:7px}
+.heading .row{min-width:105px;gap:6px;flex:1}
+.slot{background:var(--ink);color:white;display:inline-grid;place-items:center;width:28px;height:28px;flex:none;border-radius:7px;font-weight:700}
+.heading input{padding:5px 4px;font-weight:650;flex:1;color:var(--ink);font-size:.96rem;border:0;background:transparent}
+.heading button{padding:5px 9px;font-size:.84rem;min-height:31px}
+.stage{position:relative;display:grid;place-items:center;flex:auto;min-height:330px;height:clamp(345px,42vh,590px);cursor:crosshair;isolation:isolate}
+.stage.media{background:#243c44;border-radius:4px}
+.stage img,.stage video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;pointer-events:none;user-select:none}
+.stage .miss{color:#f4f8f8;text-align:center;max-width:80%;overflow-wrap:anywhere}
+.stage .sheet{width:93%;max-width:385px;color:var(--ink);background:white;box-shadow:0 12px 22px #183d4619,0 2px 3px #183d4611;position:relative;border-radius:4px;padding:6% 7%;line-height:1.5}
+.receipt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:640;letter-spacing:.02em}
+.receipt i{width:55px;height:17px;background:repeating-linear-gradient(90deg,#2b5058 0 2px,transparent 2px 4px,#2b5058 4px 5px,transparent 5px 6px,#2b5058 6px 10px,transparent 10px 12px)}
+.rule{position:relative;margin:18px -8.7% 21px;border-top:1px dashed #93acad}
+.rule::before,.rule::after{content:"";position:absolute;width:15px;height:15px;border-radius:100%;top:-8px;left:-8px;background:var(--table)}
+.rule::after{right:-8px;left:auto}
+.stamp{display:flex;align-items:center;gap:.48em;color:var(--teal);font-size:clamp(19px,1.72vw,30px);font-weight:720}
+.stamp svg{width:1.3em;height:1.3em;flex-shrink:0}
+.wait .stamp{color:var(--amber)}
+.detail{color:var(--weak);font-size:13px;line-height:1.6;min-height:52px;padding-top:8px}
+.info{display:flex;justify-content:space-between;border-top:1px solid #e1e9ea;padding-top:10px;gap:5px;font-size:13px;margin-top:12px}
+.info+.info{border:none;margin-top:0;padding-top:6px}
+.info span{color:var(--weak)}
+.info b{font-weight:620}
+figcaption{font-size:12px;overflow-wrap:anywhere;color:var(--weak);min-height:18px}
+.pin{position:absolute;z-index:3;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:var(--pin);color:#183c42;width:25px;height:25px;border:2px solid white;box-shadow:0 1px 6px #153f4655;font-weight:750;font-size:13px;pointer-events:none}
+.pin.draft{background:#006e68;color:white}
+aside{border-left:1px solid var(--edge);padding:19px;min-width:0;display:flex;flex-direction:column;gap:14px}
+aside .row{justify-content:space-between;gap:8px}
+.choices{gap:6px;margin-top:8px}
+.choices button{flex:1;font-size:.9rem;padding:.4rem .25rem}
+.choices button.picked{box-shadow:inset 0 0 0 1px var(--teal)}
+#where{color:var(--teal);overflow-wrap:anywhere;font-size:.85rem}
+#comment{margin-top:7px;font-size:.96rem}
+#notes{list-style:none;padding:0;max-height:240px;overflow:auto}
+#notes li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-top:1px solid var(--edge);padding:.6rem 0}
+#notes li:first-child{border:none}
+#notes button{min-height:29px;padding:.25rem .35rem;text-align:left}
+#notes button:first-child{font-weight:400;flex:1;overflow-wrap:anywhere;white-space:pre-wrap}
+#notes b{color:var(--teal);font-size:.8rem;display:block;margin-bottom:3px}
+.copy{display:flex;gap:8px;padding-top:12px;margin-top:auto;border-top:1px solid var(--edge)}
+.copy button:first-child{flex:1}
+.clip{border-top:1px solid var(--edge);gap:7px;padding:12px 15px;flex-wrap:wrap}
+.clip button{padding:.3rem .55rem;font-size:.88rem;min-height:35px}
+.clip select{width:auto;padding:.32rem}
+.clip input{width:auto;min-width:85px;padding:0;accent-color:var(--teal);flex:1}
+#clock{font-variant-numeric:tabular-nums;font-size:.87rem}
+footer{color:var(--weak);margin-top:15px;font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#status{color:var(--teal);font-weight:600}
+dialog{max-width:min(600px,94vw);border:1px solid var(--edge);border-radius:12px;color:var(--ink);padding:23px}
+dialog::backdrop{background:#152d3990}
+dialog .row{justify-content:space-between;margin-top:12px}
+dialog textarea{margin-top:12px;min-width:min(485px,72vw)}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:15px 24px}.copy{grid-column:1/-1}.stage{height:365px}.stamp{font-size:24px}}
+@media(max-width:690px){.brief,.figures,aside{grid-template-columns:1fr}.brief{gap:13px}figure+figure{border-left:none;border-top:1px dashed #a2baba}.stage{min-height:310px;height:340px}.bar{padding:12px 14px}.bar .actions .small{display:none}.actions button{font-size:.85rem}.copy{grid-column:auto}.clip input{order:6;width:100%;flex-basis:100%}aside{display:flex;align-items:stretch}.bar .actions{gap:5px}.stamp{font-size:23px}.clip{gap:6px}.tools{padding:12px}figure{padding:12px}.heading input{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="bar">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 7h18v22H3z" fill="none" stroke="#006e68" stroke-width="2.6"/><path d="M13 4h20v23H13z" fill="#163d46"/><circle cx="23" cy="15.5" r="5" fill="#ffda72"/></svg><h1>试样对照台</h1></div>
+<div class="actions"><span class="small" id="saveState">本地试用</span><button class="ghost" id="clear">新项目</button><button id="load">打开记录</button><input id="json" hidden type="file" accept=".json"><button id="save">保存记录</button></div>
+</header>
+<main>
+<div class="brief">
+<label>项目<input id="project" maxlength="120" placeholder="项目名"></label>
+<label>这次要判断什么<textarea rows="1" id="goal" maxlength="350" placeholder="让谁看，做什么决定？"></textarea></label>
+</div>
+<section class="layout">
+<div class="board">
+<div class="tools"><h2>两版对照</h2><span class="small">点画面标位置，或选本地图片、视频换掉示例</span></div>
+<div class="figures" id="figures"></div>
+<div id="transport" class="clip" hidden>
+<button id="play">同步播放</button><button id="back" aria-label="后退零点一秒">−0.1s</button><button id="forward" aria-label="前进零点一秒">+0.1s</button>
+<input type="range" id="seek" min="0" max="1" value="0" step="0.01" aria-label="定位视频">
+<span id="clock"></span>
+<select id="rate" aria-label="回看速度"><option value="0.25">¼ 倍速</option><option value="0.5">½ 倍速</option><option selected value="1">原速</option><option value="1.5">1.5 倍速</option></select>
+</div></div>
+<aside>
+<div><div class="row"><h2>选哪一版</h2><span class="small" id="pickLabel">待判断</span></div>
+<div class="choices" id="choices"><button data-choice="A">选择 A</button><button data-choice="B">选择 B</button><button data-choice="待判断">先不选</button></div></div>
+<div><label for="comment">修改意见</label><textarea rows="3" id="comment" maxlength="2500" placeholder="哪一点要保留，哪一点要改？改完怎样看出有用？"></textarea>
+<div class="row" style="margin-top:7px"><button class="ghost" id="where" title="清除定位，改成整体意见">整体意见</button><button id="add">记下意见</button></div></div>
+<div><div class="row"><h2>本轮记录</h2><span class="small" id="count"></span></div><p class="small" style="padding:12px 0" id="empty">点一处画面写下第一条。再点记录，可以回到对应的版本和时间。</p><ul id="notes"></ul></div>
+<div><label for="next">判断依据与下一步</label><textarea rows="2" id="next" maxlength="2500" placeholder="例如先用同一份记录问两位销售，看他们会怎样回复客户。"></textarea></div>
+<div class="copy"><button class="primary" id="copy">复制给 Agent</button><button id="export">导出文字</button></div>
+</aside>
+</section>
+<footer><span>资料留在本页。关闭前请保存记录，导出不含媒体文件。</span><span id="status" role="status" aria-live="polite"></span></footer>
+</main>
+<dialog id="manual"><h2>复制本轮记录</h2><textarea readonly rows="12" id="hand"></textarea><div class="row"><small>全选后按 Ctrl+C 复制。</small><button id="close">关闭</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), slots=['A','B'], fields=['project','goal','next'];
+const el=(tag,cls='',str='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=str;return x;};
+const report=text=>$('status').textContent=text;
+const clock=n=>{const ticks=Math.round(n*100);return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0')};
+let data, dirty=false, target=null, media={}, current=0, duration=0, running=false, frame=0, epoch=0;
+function blank(sample=false){
+  const item=k=>({name:sample?(k==='A'?'按审批状态':'按寄出凭证'):'方案 '+k,kind:sample?'sample':'blank',file:'',size:0,stamp:0,revision:1});
+  return {format:'idea-to-pilot/1',project:sample?'寄样进度单 · 示例':'',goal:sample?'销售看完，知道能否说“已寄出”吗？':'',next:'',choice:'待判断',A:item('A'),B:item('B'),notes:[],draft:'',point:null};
+}
+function changed(){dirty=true;$('saveState').textContent='有未保存的修改'}
+function loaded(){dirty=false;$('saveState').textContent='仅在本页'}
+function receipt(k){
+  const sheet=el('div','sheet'+(k==='B'?' wait':''));
+  const a=k==='A';
+  sheet.innerHTML='<div class="receipt">寄样单　SP–0268<i></i></div><div class="rule"></div><div class="stamp"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="'+(a?'M9 16l5 5 9-10':'M16 8v9l6 3')+'" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'+(a?'审批已通过':'寄出待确认')+'</div><div class="detail">'+(a?'已完成内部审批，请关注后续进度。':'已通过审批，暂无揽收凭证。请先向寄件人核实。')+'</div><div class="info"><span>样品</span><b>缓冲铰链　2 件</b></div><div class="info"><span>处理进度</span><b>'+(a?'已生成面单':'面单已生成，未见揽收')+'</b></div>';
+  return sheet;
+}
+function makeSlot(k){
+  const f=el('figure');
+  f.innerHTML='<div class="heading"><div class="row"><span class="slot">'+k+'</span><input id="name'+k+'" aria-label="方案 '+k+' 的名称" maxlength="90"></div><button type="button" id="attach'+k+'">选素材</button><input type="file" hidden id="file'+k+'" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"></div><div id="stage'+k+'" class="stage" tabindex="0" role="button" aria-label="为方案 '+k+' 添加定位，按回车选中央"></div><figcaption id="cap'+k+'"></figcaption>';
+  $('figures').append(f);
+  $('name'+k).oninput=e=>{data[k].name=e.target.value;changed()};
+  $('attach'+k).onclick=()=>{pause();$('file'+k).click()};
+  $('file'+k).onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)attach(k,file)};
+  const view=$('stage'+k);
+  view.onclick=e=>point(k,e);
+  view.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();point(k,null)}};
+  view.ondragover=e=>e.preventDefault();
+  view.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)attach(k,f)};
+}
+slots.forEach(makeSlot);
+function drawSlot(k){
+  const model=data[k],mediaEl=media[k]?.node,stage=$('stage'+k),cap=$('cap'+k);
+  stage.replaceChildren();
+  $('name'+k).value=model.name;
+  stage.className='stage'+(['image','video'].includes(model.kind)?' media':'');
+  if(model.kind==='sample'){stage.append(receipt(k));cap.textContent='虚构示例，点凭条可定位'}
+  else if(model.kind==='blank'){
+    const empty=el('div','small','点这里选择图片或视频，也可拖入');
+    stage.append(empty);cap.textContent='可只用一版，另一侧留空';
+  }else{
+    if(mediaEl)stage.append(mediaEl);
+    else stage.append(el('div','miss','请重新选择原文件「'+model.file+'」'));
+    cap.textContent=model.file+(model.kind==='video'&&mediaEl?'　'+clock(mediaEl.duration)+' · 静音回看':'');
+  }
+  drawMarks();
+}
+function area(k){
+  const s=$('stage'+k),m=media[k]?.node;
+  if(!m){
+    return s.querySelector('.sheet')?.getBoundingClientRect()||null;
+  }
+  const r=s.getBoundingClientRect(),w=m.videoWidth||m.naturalWidth,h=m.videoHeight||m.naturalHeight;
+  if(!w||!h)return null;
+  const ratio=Math.min(r.width/w,r.height/h);
+  return {width:w*ratio,height:h*ratio,left:r.left+(r.width-w*ratio)/2,top:r.top+(r.height-h*ratio)/2};
+}
+function point(k,e){
+  pause();
+  const r=area(k);if(!r){$('attach'+k).click();return}
+  const x=e?(e.clientX-r.left)/r.width:.5,y=e?(e.clientY-r.top)/r.height:.5;
+  if(x<0||x>1||y<0||y>1){report('请点在画面范围内。');return}
+  const item=data[k];
+  target={k,x:+(x*100).toFixed(1),y:+(y*100).toFixed(1),t:item.kind==='video'?+media[k].node.currentTime.toFixed(2):null,revision:item.revision,source:item.file||'示例 '+k};
+  drawMarks();$('comment').focus({preventScroll:true});report('已定位。写下意见后点“记下意见”。');
+}
+function place(p){return !p?'整体意见':p.k+' · '+(p.t===null?'':clock(p.t)+' · ')+p.x+'%, '+p.y+'%'}
+function drawMarks(){
+  document.querySelectorAll('.stage .pin').forEach(n=>n.remove());
+  $('where').textContent=place(target);
+  function show(p,label,cls){
+    if(!p||p.revision!==data[p.k].revision)return;
+    if(p.t!==null&&Math.abs(p.t-(media[p.k]?.node.currentTime||0))>.14)return;
+    const r=area(p.k);if(!r)return;
+    const view=$('stage'+p.k),outer=view.getBoundingClientRect();
+    const pin=el('span','pin '+cls,label);
+    pin.style.left=(r.left-outer.left+r.width*p.x/100)+'px';
+    pin.style.top=(r.top-outer.top+r.height*p.y/100)+'px';
+    view.append(pin);
+  }
+  data.notes.forEach((n,i)=>show(n.point,''+(i+1),''));
+  show(target,'+','draft');
+}
+function mediaList(){return slots.map(k=>media[k]?.node).filter(n=>n?.tagName==='VIDEO')}
+function pause(){
+  epoch++;running=false;cancelAnimationFrame(frame);mediaList().forEach(v=>v.pause());
+  $('play').textContent=mediaList().length>1?'同步播放':'播放';
+}
+function showTime(t){
+  current=t;$('seek').value=t;$('clock').textContent=clock(t)+' / '+clock(duration);drawMarks();
+}
+function seek(t){
+  pause();const pos=Math.max(0,Math.min(Number(t),duration));
+  mediaList().forEach(v=>v.currentTime=pos);showTime(pos);
+}
+function clips(){
+  const videos=mediaList();
+  duration=videos.length?Math.min(...videos.map(v=>v.duration)):0;
+  $('transport').hidden=duration<=0;$('seek').max=duration;
+  seek(0);if(videos.length>1)report('两版从 0 秒同步，回看到较短片段结束。');
+}
+async function play(){
+  if(running){pause();return}
+  const videos=mediaList();if(!videos.length)return;
+  if(current>=duration-.02)seek(0);
+  const token=++epoch;running=true;
+  try{
+    videos.forEach(v=>{v.playbackRate=Number($('rate').value)||1;v.muted=true});
+    await Promise.all(videos.map(v=>v.play()));
+    if(token!==epoch)return;
+    $('play').textContent='暂停';
+    function tick(){
+      if(token!==epoch||!running)return;
+      const t=videos[0].currentTime;
+      if(t>=duration-.01||videos.some(v=>v.ended)){seek(duration);return}
+      if(videos[1]&&!videos[1].seeking&&Math.abs(videos[1].currentTime-t)>.09)videos[1].currentTime=t;
+      if(Math.abs(current-t)>.025)showTime(t);
+      frame=requestAnimationFrame(tick);
+    }
+    tick();
+  }catch{if(token===epoch){pause();report('浏览器未能播放，请检查编码或换成 MP4。')}}
+}
+$('play').onclick=play;$('back').onclick=()=>seek(current-.1);$('forward').onclick=()=>seek(current+.1);
+$('seek').oninput=e=>seek(e.target.value);
+$('rate').onchange=e=>mediaList().forEach(v=>v.playbackRate=Number(e.target.value)||1);
+const pending={A:0,B:0};
+function release(k){if(media[k]){URL.revokeObjectURL(media[k].url);delete media[k]}}
+function attach(k,file){
+  const kind=/^video\/(mp4|webm|quicktime)$/.test(file.type)?'video':/^image\/(png|jpeg|webp|avif)$/.test(file.type)?'image':null;
+  if(!kind){report('请选择 PNG、JPG、WebP、AVIF、MP4、WebM 或浏览器支持的 MOV。');return}
+  pause();
+  const id=++pending[k],m=el(kind==='video'?'video':'img'),url=URL.createObjectURL(file),item=data[k];
+  const same=item.file===file.name&&item.size===file.size&&item.stamp===file.lastModified&&item.kind===kind;
+  const relink=same&&!media[k];
+  if(!relink&&(item.file||data.notes.some(n=>n.point?.k===k)||target?.k===k)&&!confirm('将替换 '+k+' 的素材。旧批注仍保留原文件名，不会套到新画面上。继续吗？')){
+    URL.revokeObjectURL(url);return;
+  }
+  if(kind==='video'){m.playsInline=true;m.preload='auto';m.muted=true;m.onseeked=drawMarks}
+  m.onerror=()=>{URL.revokeObjectURL(url);if(pending[k]===id)report('文件无法读取，原方案已保留。请核对格式和编码。')};
+  m[kind==='video'?'onloadeddata':'onload']=()=>{
+    if(id!==pending[k]){URL.revokeObjectURL(url);return}
+    if(kind==='video'&&(!Number.isFinite(m.duration)||m.duration<=0)){m.onerror();return}
+    m.onerror=null;
+    m.onloadeddata=m.onload=null;
+    pause();release(k);media[k]={node:m,url};
+    if(!relink){
+      if(target?.k===k)target=null;
+      if(item.kind==='sample'||item.name==='方案 '+k)item.name=file.name.slice(0,90);
+      Object.assign(item,{file:file.name,kind,size:file.size,stamp:file.lastModified,revision:item.revision+1});
+      data.choice='待判断';changed();
+    }
+    report(relink?'已按文件名、大小和修改时间重新关联，请确认版本。':'已载入本地素材。');
+    drawSlot(k);drawNotes();choices();clips();
+  };
+  m.src=url;
+}
+function choices(){
+  for(const b of $('choices').children){
+    const active=b.dataset.choice===data.choice;
+    b.classList.toggle('picked',active);b.setAttribute('aria-pressed',String(active));
+  }
+  $('pickLabel').textContent=data.choice==='待判断'?'待判断':'已选 '+data.choice;
+}
+for(const b of $('choices').children)b.onclick=()=>{
+  const k=b.dataset.choice;
+  if(k!=='待判断'&&data[k].kind==='blank'){report('这侧还没有素材。');return}
+  data.choice=k;choices();changed();
+};
+function drawNotes(){
+  $('empty').hidden=!!data.notes.length;$('notes').replaceChildren();
+  $('count').textContent=data.notes.length+' 条';
+  data.notes.forEach((note,i)=>{
+    const p=note.point,li=el('li'),b=el('button','ghost'),remove=el('button','ghost','移除');
+    const past=p&&p.revision!==data[p.k].revision;
+    b.append(el('b','',(i+1)+'. '+place(p)+(past?' · 旧版 '+p.source:'')),document.createTextNode(note.text));
+    b.onclick=()=>{
+      if(past){report('这条意见属于旧版 '+p.source+'，已保留原定位。');return}
+      if(p&&!area(p.k)){report('请先重新选择 '+p.source);return}
+      pause();target=p;
+      if(p){if(p.t!==null)seek(p.t);$('stage'+p.k).scrollIntoView({block:'nearest'})}
+      drawMarks();report('已回到意见 '+(i+1)+' 的位置，可以追加说明。');
+    };
+    remove.setAttribute('aria-label','移除意见 '+(i+1));
+    remove.onclick=()=>{if(!confirm('移除这条意见？'))return;data.notes.splice(i,1);if(target===p)target=null;drawNotes();drawMarks();changed()};
+    li.append(b,remove);$('notes').append(li);
+  });
+}
+$('where').onclick=()=>{target=null;drawMarks();report('接下来的意见针对整体。')};
+$('add').onclick=()=>{
+  const text=$('comment').value.trim();
+  if(!text){report('先写下想保留或想调整的地方。');$('comment').focus();return}
+  if(data.notes.length>=300){report('请先保存本轮，再开一个项目。');return}
+  data.notes.push({point:target,text});target=null;$('comment').value='';
+  drawNotes();drawMarks();changed();$('notes').scrollTop=$('notes').scrollHeight;report('意见已加入本轮记录。');
+};
+function fitGoal(){const g=$('goal');g.style.height='auto';g.style.height=(g.scrollHeight+2)+'px'}
+fields.forEach(id=>$(id).oninput=e=>{data[id]=e.target.value;if(id==='goal')fitGoal();changed()});
+$('comment').oninput=changed;
+function summary(){
+  const names=slots.map(k=>{
+    const item=data[k];return '- '+k+'　'+(item.name||'未命名')+'　'+(item.file|| (item.kind==='sample'?'虚构示例 · 寄样单 SP–0268'+(k==='A'?'，标题审批已通过，说明请关注后续。':'，标题寄出待确认，说明未见揽收，应先核实。'):'未放素材'));
+  });
+  const lines=data.notes.map((n,i)=>{
+    const p=n.point;
+    return (i+1)+'. '+place(p)+(p?'　'+p.source+(p.revision!==data[p.k].revision?'（旧版，仅供参考）':''):'')+'　'+n.text;
+  });
+  if($('comment').value.trim())lines.push('未确认草稿　'+place(target)+'　'+(target?.source||'')+'　'+$('comment').value.trim());
+  return ['# '+(data.project||'未命名项目'),'','## 这轮要判断什么',data.goal||'待确认','','## 两版材料',...names,'','目前选择　'+data.choice,'','## 反馈记录','画面左上为原点，横向和纵向为百分比。时间按分和秒记录。',...(lines.length?lines:['暂无反馈']),'','## 判断依据和下一步',data.next||'待确认','','请按已授权范围处理，先复述要保留和要改的内容。素材需单独提供。只引用可见证据，区分实际观察和待验证的判断。'].join('\n');
+}
+function download(name,content,type){
+  const a=el('a'),url=URL.createObjectURL(new Blob([content],{type}));
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function dateTag(){return new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}
+$('save').onclick=()=>{
+  download('idea-to-pilot-'+dateTag()+'.json',JSON.stringify({...data,draft:$('comment').value,point:target},null,2),'application/json');
+  dirty=false;$('saveState').textContent='已请求保存';report('请在下载目录确认 JSON。素材另存，重新打开时可再选原文件。');
+};
+$('export').onclick=()=>{download('review-'+dateTag()+'.md','\uFEFF'+summary(),'text/markdown;charset=utf-8');report('已请求导出文字，素材需单独交接。')};
+$('copy').onclick=async()=>{
+  const text=summary();
+  try{await navigator.clipboard.writeText(text);report('文字记录已复制，可粘贴到获准的对话中。')}
+  catch{$('hand').value=text;$('manual').showModal();$('hand').select()}
+};
+$('close').onclick=()=>$('manual').close();
+function valid(d){
+  const str=(s,n)=>typeof s==='string'&&s.length<=n;
+  const pos=n=>Number.isSafeInteger(n)&&n>0;
+  const pt=p=>p===null||p&&slots.includes(p.k)&&[p.x,p.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&
+      (p.t===null||Number.isFinite(p.t)&&p.t>=0&&p.t<1e8)&&pos(p.revision)&&str(p.source,300);
+  return d?.format==='idea-to-pilot/1'&&str(d.project,120)&&str(d.goal,350)&&str(d.next,2500)&&str(d.draft,2500)&&pt(d.point)&&
+    [...slots,'待判断'].includes(d.choice)&&slots.every(k=>d[k]&&['blank','sample','video','image'].includes(d[k].kind)&&str(d[k].name,90)&&str(d[k].file,300)&&Number.isSafeInteger(d[k].size)&&Number.isSafeInteger(d[k].stamp)&&pos(d[k].revision))&&
+    Array.isArray(d.notes)&&d.notes.length<=300&&d.notes.every(n=>n&&str(n.text,2500)&&pt(n.point));
+}
+function openProject(d){
+  pause();slots.forEach(k=>{pending[k]++;release(k)});
+  data=d;target=d.point;
+  fields.forEach(id=>$(id).value=data[id]);fitGoal();
+  $('comment').value=data.draft;$('rate').value='1';slots.forEach(drawSlot);
+  clips();choices();drawNotes();drawMarks();loaded();
+  report(slots.some(k=>data[k].file)?'可以重新选择相同的素材来恢复画面。':'');
+}
+$('clear').onclick=()=>{if(!dirty||confirm('当前未保存的修改会离开本页。仍要新建吗？'))openProject(blank())};
+$('load').onclick=()=>{pause();$('json').click()};
+$('json').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(f.size>5000000)throw Error();
+    const d=JSON.parse(await f.text());if(!valid(d))throw Error();
+    if(!dirty||confirm('当前未保存的修改会离开本页。打开所选记录吗？'))openProject(d);
+  }catch{report('请选本工具保存的有效 JSON，当前记录已保留。')}
+};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+openProject(blank(true));
+new ResizeObserver(()=>drawMarks()).observe($('figures'));
+addEventListener('resize',()=>{fitGoal();drawMarks()});
+</script>
+</body>
+</html>

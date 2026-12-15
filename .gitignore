@@ -14,3 +14,12 @@
 !/skills/idea-to-pilot/references/*.txt
 !/skills/idea-to-pilot/assets/
 !/skills/idea-to-pilot/assets/*.md
+!/skills/idea-to-pilot/assets/pstack-0.15.51.zip
+!/skills/idea-to-pilot/assets/pstack-inventory.json
+!/skills/idea-to-pilot/assets/workspace.html
+!/skills/idea-to-pilot/references/pstack/
+!/skills/idea-to-pilot/references/pstack/**/
+!/skills/idea-to-pilot/references/pstack/**/*.md
+!/skills/idea-to-pilot/references/pstack/**/*.tsv
+!/tools/
+!/tools/verify_pstack.py

@@ -1,6 +1,6 @@
 # 开源技能选录 · 2026-12-15 快照
 
-选入 36 项技能条目，来自 11 个至少 100 星的公开仓库。其中 4 份 pstack 和 2 份分轮澄清原文在包内，其他 30 项只附定版链接、选用建议和限制。grill-me 是 grilling 的入口，两份文件配合使用。正常使用无需再安装任何一项。
+选入 36 项技能条目，来自 11 个至少 100 星的公开仓库。其中 5 项同时收在 [完整 pstack](pstack-index.md) 中，另有 2 份分轮澄清原文在包内。其余 29 项只附定版链接、选用建议和限制。选录里的 5 项与整包重复，不应累加。grill-me 是 grilling 的入口，两份文件配合使用。正常使用无需再安装任何一项。
 
 - 星数来自 GitHub API 的仓库 stargazers_count。同一仓库共享该数字。此筛选条件只适用于外部技能，案例、官方文档和内部原创内容不按星数筛选。
 - 22 个条目在 skills.sh 查到了对应的 Installs 显示值。它们是按名称统计的目录数据，可能跨版本、包括整包安装或重复安装，不表示付费、活跃人数或有用程度。未核实不代表无人使用。
@@ -18,7 +18,7 @@
 | [principle-attack-the-premise](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/principle-attack-the-premise/SKILL.md) | cursor/plugins ★25,185 | 未核实 | 反复返工仍无进展，找出几次失败共同依赖的假设。 | 内附原文 |
 | [principle-experience-first](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/principle-experience-first/SKILL.md) | cursor/plugins ★25,185 | [6.1K](https://skills.sh/cursor/plugins/principle-experience-first) | 删掉不服务关键体验的功能。面向最终使用者。 | 内附原文 |
 | [prototype](https://github.com/mattpocock/skills/blob/4cf254eb8ad1036500595515332f8b3030c25cce/skills/engineering/prototype/SKILL.md) | mattpocock/skills ★347,852 | [1.2M](https://skills.sh/mattpocock/skills/prototype) | 只做一个能回答设计问题的原型。 | 一次性实验代码未必适合生产 |
-| [swarm](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/swarm/SKILL.md) | cursor/plugins ★25,185 | 未核实 | 把可独立验证的方向拆开比较。 | 依赖多助手环境，评估用量和权限 |
+| [swarm](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/skills/swarm/SKILL.md) | cursor/plugins ★25,185 | 未核实 | 把可独立验证的方向拆开比较。 | [包内原文](pstack/skills/swarm/guide.md)，并行时考虑用量和权限 |
 
 ## 销售、外贸与展会
 
@@ -70,7 +70,7 @@
 
 ## 仓库和许可
 
-许可链接指向此次核对的版本。若复制代码、素材或重新分发，需检查具体文件和依赖的条款。[随包的六份原文与各自许可](../NOTICE.md)单独列出。
+许可链接指向此次核对的版本。若复制代码、素材或重新分发，需检查具体文件和依赖的条款。[随包的完整 pstack 与分轮澄清原文及许可](../NOTICE.md)单独列出。
 
 - [cursor/plugins](https://github.com/cursor/plugins) · ★25,185 · [MIT](https://github.com/cursor/plugins/blob/f99500fad55ea7f3fd1e54fc392364c0762321bc/pstack/LICENSE)
 - [mattpocock/skills](https://github.com/mattpocock/skills) · ★347,852 · [MIT](https://github.com/mattpocock/skills/blob/4cf254eb8ad1036500595515332f8b3030c25cce/LICENSE)
