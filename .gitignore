@@ -1,0 +1,16 @@
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/PILOT.md
+!/skills/
+!/skills/idea-to-pilot/
+!/skills/idea-to-pilot/SKILL.md
+!/skills/idea-to-pilot/NOTICE.md
+!/skills/idea-to-pilot/agents/
+!/skills/idea-to-pilot/agents/openai.yaml
+!/skills/idea-to-pilot/references/
+!/skills/idea-to-pilot/references/*.md
+!/skills/idea-to-pilot/references/*.txt
+!/skills/idea-to-pilot/assets/
+!/skills/idea-to-pilot/assets/*.md
