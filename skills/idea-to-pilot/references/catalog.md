@@ -24,8 +24,8 @@
 
 | 技能原文 | 来源与仓库星数 | 单项安装显示 | 可以借用 | 使用提示 |
 |---|---|---|---|---|
-| [b2b-inquiry-training](https://github.com/chefroger/smart-trade-ai/blob/99625ec750734b6882dcc1fa64d3df94d50de60e/skills/b2b-inquiry-training/SKILL.md) | chefroger/smart-trade-ai ★121 | 未核实 | 用虚构买家练习追问和回复。 | 练习得分不能当成成交证据 |
-| [b2b-exhibition](https://github.com/chefroger/smart-trade-ai/blob/99625ec750734b6882dcc1fa64d3df94d50de60e/skills/b2b-exhibition/SKILL.md) | chefroger/smart-trade-ai ★121 | 未核实 | 检查展前准备和展后分级跟进。 | 不自动群发，不上传客户名单 |
+| [b2b-inquiry-training](https://github.com/chefroger/smart-trade-ai/blob/99625ec750734b6882dcc1fa64d3df94d50de60e/skills/b2b-inquiry-training/SKILL.md) | chefroger/smart-trade-ai ★121 | 未核实 | 用虚构买家练习追问和回复。 | 练习得分不能当成成交证据。[AGPL-3.0](#仓库和许可)，改造、部署或转发前核实许可范围 |
+| [b2b-exhibition](https://github.com/chefroger/smart-trade-ai/blob/99625ec750734b6882dcc1fa64d3df94d50de60e/skills/b2b-exhibition/SKILL.md) | chefroger/smart-trade-ai ★121 | 未核实 | 检查展前准备和展后分级跟进。 | 不自动群发，不上传客户名单。[AGPL-3.0](#仓库和许可)，改造、部署或转发前核实许可范围 |
 | [call-prep](https://github.com/anthropics/knowledge-work-plugins/blob/f25a35d97b8f776bae5361a19172c4d23b7694d6/sales/skills/call-prep/SKILL.md) | anthropics/knowledge-work-plugins ★38,086 | [3.4K](https://skills.sh/anthropics/knowledge-work-plugins/call-prep) | 把下一次会议要确认的事整理成提纲。 | 日历、录音或 CRM 需授权 |
 | [crm-hygiene-check](https://github.com/anthropics/knowledge-work-plugins/blob/f25a35d97b8f776bae5361a19172c4d23b7694d6/sales/skills/crm-hygiene-check/SKILL.md) | anthropics/knowledge-work-plugins ★38,086 | 未核实 | 检查缺项、失效日期和商机阶段矛盾。 | 不假定支持小满，先用脱敏导出 |
 | [deal-review](https://github.com/anthropics/knowledge-work-plugins/blob/f25a35d97b8f776bae5361a19172c4d23b7694d6/sales/skills/deal-review/SKILL.md) | anthropics/knowledge-work-plugins ★38,086 | 未核实 | 核对商机风险、决策人和下一步。 | 上游评分不等于净利润或成交概率 |
