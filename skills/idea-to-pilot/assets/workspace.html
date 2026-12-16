@@ -69,6 +69,13 @@ figure+figure{border-left:1px dashed #a2baba}
 figcaption{font-size:12px;overflow-wrap:anywhere;color:var(--weak);min-height:18px}
 .pin{position:absolute;z-index:3;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:var(--pin);color:#183c42;width:25px;height:25px;border:2px solid white;box-shadow:0 1px 6px #153f4655;font-weight:750;font-size:13px;pointer-events:none}
 .pin.draft{background:#006e68;color:white}
+.record{background:var(--paper);border:1px solid var(--edge);border-radius:13px;padding:13px 19px;margin-bottom:20px}
+.record summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.record summary .small{font-weight:400;margin-left:10px}
+.record .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px;margin-top:12px}
+.record textarea{margin-top:5px;font-size:.92rem;font-weight:400}
+.stage .sheet.text{max-width:none;width:94%;height:92%;overflow:auto;padding:16px 20px;cursor:text}
+.sheet.text pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.7}
 aside{border-left:1px solid var(--edge);padding:19px;min-width:0;display:flex;flex-direction:column;gap:14px}
 aside .row{justify-content:space-between;gap:8px}
 .choices{gap:6px;margin-top:8px}
@@ -109,9 +116,19 @@ dialog textarea{margin-top:12px;min-width:min(485px,72vw)}
 <label>项目<input id="project" maxlength="120" placeholder="项目名"></label>
 <label>这次要判断什么<textarea rows="1" id="goal" maxlength="350" placeholder="让谁看，做什么决定？"></textarea></label>
 </div>
+<details class="record" open>
+<summary>项目记录<span class="small">随记录保存，导出和复制时一起带上。空着的栏不导出。</span></summary>
+<div class="grid">
+<label>做完想得到什么<textarea rows="2" id="aim" maxlength="600" placeholder="会改变谁的什么，不做会怎样"></textarea></label>
+<label>不能变的条件和获准范围<textarea rows="2" id="limits" maxlength="600" placeholder="例如只用虚构数据，不给客户发消息"></textarea></label>
+<label>已确认的内容和依据<textarea rows="2" id="evidence" maxlength="2500" placeholder="谁确认的，看了哪份材料"></textarea></label>
+<label>待验证或已推翻<textarea rows="2" id="verify" maxlength="2500" placeholder="还没证明什么，哪条假设已经不成立"></textarea></label>
+<label>交接<textarea rows="2" id="handover" maxlength="2500" placeholder="能做什么、不能做什么、出错怎样退回、下次怎么开口"></textarea></label>
+</div>
+</details>
 <section class="layout">
 <div class="board">
-<div class="tools"><h2>两版对照</h2><span class="small">点画面标位置，或选本地图片、视频换掉示例</span></div>
+<div class="tools"><h2>两版对照</h2><span class="small">点画面或文字标位置。可换成本地图片、视频，或直接写文字</span></div>
 <div class="figures" id="figures"></div>
 <div id="transport" class="clip" hidden>
 <button id="play">同步播放</button><button id="back" aria-label="后退零点一秒">−0.1s</button><button id="forward" aria-label="前进零点一秒">+0.1s</button>
@@ -129,19 +146,25 @@ dialog textarea{margin-top:12px;min-width:min(485px,72vw)}
 <div class="copy"><button class="primary" id="copy">复制给 Agent</button><button id="export">导出文字</button></div>
 </aside>
 </section>
-<footer><span>资料留在本页。关闭前请保存记录，导出不含媒体文件。</span><span id="status" role="status" aria-live="polite"></span></footer>
+<footer><span>资料只留在本页。关闭前请保存记录。记录里含文字版，不含图片和视频。</span><span id="status" role="status" aria-live="polite"></span></footer>
 </main>
 <dialog id="manual"><h2>复制本轮记录</h2><textarea readonly rows="12" id="hand"></textarea><div class="row"><small>全选后按 Ctrl+C 复制。</small><button id="close">关闭</button></div></dialog>
+<dialog id="writer"><h2 id="writerTitle">文字版</h2><p class="small" style="margin-top:6px">粘贴或输入要对照的文字，例如两版回复、说明或规则。文字会存进记录，点某一行可以定位。</p><textarea rows="14" id="writerText" maxlength="20000"></textarea><div class="row"><small id="writerCount"></small><span class="actions"><button id="writerCancel">取消</button><button class="primary" id="writerSave">放进这一版</button></span></div></dialog>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), slots=['A','B'], fields=['project','goal','next'];
+const $=id=>document.getElementById(id), slots=['A','B'], FORMAT='idea-to-pilot/2', TEXT_MAX=20000;
+const record=[['aim','做完想得到什么',600],['limits','不能变的条件和获准范围',600],['evidence','已确认的内容和依据',2500],['verify','待验证或已推翻',2500],['handover','交接',2500]];
+const fields=['project','goal','next',...record.map(r=>r[0])];
 const el=(tag,cls='',str='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=str;return x;};
 const report=text=>$('status').textContent=text;
 const clock=n=>{const ticks=Math.round(n*100);return Math.floor(ticks/6000)+':'+((ticks%6000)/100).toFixed(2).padStart(5,'0')};
 let data, dirty=false, target=null, media={}, current=0, duration=0, running=false, frame=0, epoch=0;
 function blank(sample=false){
-  const item=k=>({name:sample?(k==='A'?'按审批状态':'按寄出凭证'):'方案 '+k,kind:sample?'sample':'blank',file:'',size:0,stamp:0,revision:1});
-  return {format:'idea-to-pilot/1',project:sample?'寄样进度单 · 示例':'',goal:sample?'销售看完，知道能否说“已寄出”吗？':'',next:'',choice:'待判断',A:item('A'),B:item('B'),notes:[],draft:'',point:null};
+  const item=k=>({name:sample?(k==='A'?'按审批状态':'按寄出凭证'):'方案 '+k,kind:sample?'sample':'blank',file:'',size:0,stamp:0,revision:1,text:''});
+  const d={format:FORMAT,project:sample?'寄样进度单 · 示例':'',goal:sample?'销售看完，知道能否说“已寄出”吗？':'',next:'',choice:'待判断',A:item('A'),B:item('B'),notes:[],draft:'',point:null};
+  record.forEach(([id])=>d[id]='');
+  if(sample)Object.assign(d,{aim:'销售按寄出凭证回复客户，不再把“已审批”说成“已寄出”。',limits:'只用虚构的寄样记录，不连真实系统，不给客户发消息。',evidence:'两版用同一笔虚构记录 SP–0268：已审批，已生成面单，未见揽收。',verify:'销售看完 B 会先找寄件人核实，还是照样回复“已寄出”。'});
+  return d;
 }
 function changed(){dirty=true;$('saveState').textContent='有未保存的修改'}
 function loaded(){dirty=false;$('saveState').textContent='仅在本页'}
@@ -153,9 +176,10 @@ function receipt(k){
 }
 function makeSlot(k){
   const f=el('figure');
-  f.innerHTML='<div class="heading"><div class="row"><span class="slot">'+k+'</span><input id="name'+k+'" aria-label="方案 '+k+' 的名称" maxlength="90"></div><button type="button" id="attach'+k+'">选素材</button><input type="file" hidden id="file'+k+'" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"></div><div id="stage'+k+'" class="stage" tabindex="0" role="button" aria-label="为方案 '+k+' 添加定位，按回车选中央"></div><figcaption id="cap'+k+'"></figcaption>';
+  f.innerHTML='<div class="heading"><div class="row"><span class="slot">'+k+'</span><input id="name'+k+'" aria-label="方案 '+k+' 的名称" maxlength="90"></div><button type="button" id="write'+k+'">写文字</button><button type="button" id="attach'+k+'">选素材</button><input type="file" hidden id="file'+k+'" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime,text/plain,text/markdown,text/csv,.txt,.md,.csv"></div><div id="stage'+k+'" class="stage" tabindex="0" role="button" aria-label="为方案 '+k+' 添加定位，按回车选中央"></div><figcaption id="cap'+k+'"></figcaption>';
   $('figures').append(f);
   $('name'+k).oninput=e=>{data[k].name=e.target.value;changed()};
+  $('write'+k).onclick=()=>{pause();openWriter(k)};
   $('attach'+k).onclick=()=>{pause();$('file'+k).click()};
   $('file'+k).onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)attach(k,file)};
   const view=$('stage'+k);
@@ -171,8 +195,12 @@ function drawSlot(k){
   $('name'+k).value=model.name;
   stage.className='stage'+(['image','video'].includes(model.kind)?' media':'');
   if(model.kind==='sample'){stage.append(receipt(k));cap.textContent='虚构示例，点凭条可定位'}
+  else if(model.kind==='text'){
+    const sheet=el('div','sheet text');sheet.append(el('pre','',model.text));sheet.onscroll=drawMarks;
+    stage.append(sheet);cap.textContent=(model.file?model.file+'　':'')+model.text.split('\n').length+' 行文字，点某一行可定位';
+  }
   else if(model.kind==='blank'){
-    const empty=el('div','small','点这里选择图片或视频，也可拖入');
+    const empty=el('div','small','点这里选择图片、视频或文字文件，也可拖入。只有文字时点“写文字”。');
     stage.append(empty);cap.textContent='可只用一版，另一侧留空';
   }else{
     if(mediaEl)stage.append(mediaEl);
@@ -184,23 +212,33 @@ function drawSlot(k){
 function area(k){
   const s=$('stage'+k),m=media[k]?.node;
   if(!m){
-    return s.querySelector('.sheet')?.getBoundingClientRect()||null;
+    const sheet=s.querySelector('.sheet');if(!sheet)return null;
+    const r=sheet.getBoundingClientRect();
+    return data[k].kind==='text'?{left:r.left,top:r.top-sheet.scrollTop,width:r.width,height:sheet.scrollHeight,view:r}:r;
   }
   const r=s.getBoundingClientRect(),w=m.videoWidth||m.naturalWidth,h=m.videoHeight||m.naturalHeight;
   if(!w||!h)return null;
   const ratio=Math.min(r.width/w,r.height/h);
   return {width:w*ratio,height:h*ratio,left:r.left+(r.width-w*ratio)/2,top:r.top+(r.height-h*ratio)/2};
 }
+function lineAt(k,cx,cy){
+  const pre=$('stage'+k).querySelector('pre'),c=document.caretPositionFromPoint?.(cx,cy),r=c?null:document.caretRangeFromPoint?.(cx,cy);
+  const node=c?c.offsetNode:r?.startContainer,off=c?c.offset:r?.startOffset;
+  if(!pre||!node||node.parentNode!==pre)return null;
+  return data[k].text.slice(0,off).split('\n').length;
+}
 function point(k,e){
   pause();
   const r=area(k);if(!r){$('attach'+k).click();return}
-  const x=e?(e.clientX-r.left)/r.width:.5,y=e?(e.clientY-r.top)/r.height:.5;
+  const box=r.view||r,cx=e?e.clientX:box.left+box.width/2,cy=e?e.clientY:box.top+box.height/2;
+  const x=(cx-r.left)/r.width,y=(cy-r.top)/r.height;
   if(x<0||x>1||y<0||y>1){report('请点在画面范围内。');return}
   const item=data[k];
-  target={k,x:+(x*100).toFixed(1),y:+(y*100).toFixed(1),t:item.kind==='video'?+media[k].node.currentTime.toFixed(2):null,revision:item.revision,source:item.file||'示例 '+k};
+  target={k,x:+(x*100).toFixed(1),y:+(y*100).toFixed(1),t:item.kind==='video'?+media[k].node.currentTime.toFixed(2):null,revision:item.revision,source:item.file||(item.kind==='text'?'文字 ':'示例 ')+k};
+  if(item.kind==='text'){const n=lineAt(k,cx,cy);if(n)target.line=n}
   drawMarks();$('comment').focus({preventScroll:true});report('已定位。写下意见后点“记下意见”。');
 }
-function place(p){return !p?'整体意见':p.k+' · '+(p.t===null?'':clock(p.t)+' · ')+p.x+'%, '+p.y+'%'}
+function place(p){return !p?'整体意见':p.k+' · '+(p.line?'第 '+p.line+' 行':(p.t===null?'':clock(p.t)+' · ')+p.x+'%, '+p.y+'%')}
 function drawMarks(){
   document.querySelectorAll('.stage .pin').forEach(n=>n.remove());
   $('where').textContent=place(target);
@@ -208,10 +246,11 @@ function drawMarks(){
     if(!p||p.revision!==data[p.k].revision)return;
     if(p.t!==null&&Math.abs(p.t-(media[p.k]?.node.currentTime||0))>.14)return;
     const r=area(p.k);if(!r)return;
-    const view=$('stage'+p.k),outer=view.getBoundingClientRect();
+    const view=$('stage'+p.k),outer=view.getBoundingClientRect(),px=r.left+r.width*p.x/100,py=r.top+r.height*p.y/100;
+    if(r.view&&(py<r.view.top||py>r.view.bottom))return;
     const pin=el('span','pin '+cls,label);
-    pin.style.left=(r.left-outer.left+r.width*p.x/100)+'px';
-    pin.style.top=(r.top-outer.top+r.height*p.y/100)+'px';
+    pin.style.left=(px-outer.left)+'px';
+    pin.style.top=(py-outer.top)+'px';
     view.append(pin);
   }
   data.notes.forEach((n,i)=>show(n.point,''+(i+1),''));
@@ -262,13 +301,14 @@ $('rate').onchange=e=>mediaList().forEach(v=>v.playbackRate=Number(e.target.valu
 const pending={A:0,B:0};
 function release(k){if(media[k]){URL.revokeObjectURL(media[k].url);delete media[k]}}
 function attach(k,file){
+  if(/^text\/(plain|markdown|csv)$/.test(file.type)||/\.(txt|md|csv)$/i.test(file.name)){readText(k,file);return}
   const kind=/^video\/(mp4|webm|quicktime)$/.test(file.type)?'video':/^image\/(png|jpeg|webp|avif)$/.test(file.type)?'image':null;
-  if(!kind){report('请选择 PNG、JPG、WebP、AVIF、MP4、WebM 或浏览器支持的 MOV。');return}
+  if(!kind){report('请选择 PNG、JPG、WebP、AVIF、MP4、WebM、浏览器支持的 MOV，或 TXT、MD、CSV 文字文件。');return}
   pause();
   const id=++pending[k],m=el(kind==='video'?'video':'img'),url=URL.createObjectURL(file),item=data[k];
   const same=item.file===file.name&&item.size===file.size&&item.stamp===file.lastModified&&item.kind===kind;
   const relink=same&&!media[k];
-  if(!relink&&(item.file||data.notes.some(n=>n.point?.k===k)||target?.k===k)&&!confirm('将替换 '+k+' 的素材。旧批注仍保留原文件名，不会套到新画面上。继续吗？')){
+  if(!relink&&(item.file||item.kind==='text'||data.notes.some(n=>n.point?.k===k)||target?.k===k)&&!confirm('将替换 '+k+' 的内容。旧批注仍保留原来的位置，不会套到新画面上。继续吗？')){
     URL.revokeObjectURL(url);return;
   }
   if(kind==='video'){m.playsInline=true;m.preload='auto';m.muted=true;m.onseeked=drawMarks}
@@ -282,7 +322,7 @@ function attach(k,file){
     if(!relink){
       if(target?.k===k)target=null;
       if(item.kind==='sample'||item.name==='方案 '+k)item.name=file.name.slice(0,90);
-      Object.assign(item,{file:file.name,kind,size:file.size,stamp:file.lastModified,revision:item.revision+1});
+      Object.assign(item,{file:file.name,kind,size:file.size,stamp:file.lastModified,revision:item.revision+1,text:''});
       data.choice='待判断';changed();
     }
     report(relink?'已按文件名、大小和修改时间重新关联，请确认版本。':'已载入本地素材。');
@@ -290,6 +330,42 @@ function attach(k,file){
   };
   m.src=url;
 }
+async function readText(k,file){
+  if(file.size>TEXT_MAX*4){report('文字文件太大，请只放要对照的部分。');return}
+  const id=++pending[k];
+  let text;
+  try{text=await file.text();if(text.charCodeAt(0)===65279)text=text.slice(1);text=text.replace(/\r\n?/g,'\n')}catch{report('文件无法读取，原方案已保留。');return}
+  if(id!==pending[k])return;
+  if(text.length>TEXT_MAX){report('文字超过 '+TEXT_MAX+' 字，请只放要对照的部分。');return}
+  if(!text.trim()){report('文件里没有文字，原方案已保留。');return}
+  setText(k,text,file.name);
+}
+function setText(k,text,file){
+  const item=data[k];
+  if(item.kind==='text'&&item.text===text)return true;
+  if(((item.kind!=='text'&&item.file)||data.notes.some(n=>n.point?.k===k)||target?.k===k)&&!confirm('将替换 '+k+' 的内容。旧意见仍保留原来的位置，不会套到新内容上。继续吗？'))return false;
+  pause();pending[k]++;release(k);
+  if(target?.k===k)target=null;
+  if(item.kind==='sample'||item.name==='方案 '+k)item.name=(file||'文字 '+k).slice(0,90);
+  Object.assign(item,{kind:'text',text,file:file.slice(0,300),size:0,stamp:0,revision:item.revision+1});
+  data.choice='待判断';changed();
+  drawSlot(k);drawNotes();choices();clips();report('已放入文字版。点某一行可以定位。');
+  return true;
+}
+let writing='';
+function countText(){$('writerCount').textContent=$('writerText').value.length+' / '+TEXT_MAX+' 字'}
+function openWriter(k){
+  writing=k;$('writerTitle').textContent='方案 '+k+' 的文字';
+  $('writerText').value=data[k].kind==='text'?data[k].text:'';countText();
+  $('writer').showModal();$('writerText').focus();
+}
+$('writerText').oninput=countText;
+$('writerCancel').onclick=()=>$('writer').close();
+$('writerSave').onclick=()=>{
+  const text=$('writerText').value.replace(/\r\n?/g,'\n');
+  if(!text.trim()){report('文字为空，原内容已保留。');$('writer').close();return}
+  if(setText(writing,text,''))$('writer').close();
+};
 function choices(){
   for(const b of $('choices').children){
     const active=b.dataset.choice===data.choice;
@@ -313,7 +389,7 @@ function drawNotes(){
       if(past){report('这条意见属于旧版 '+p.source+'，已保留原定位。');return}
       if(p&&!area(p.k)){report('请先重新选择 '+p.source);return}
       pause();target=p;
-      if(p){if(p.t!==null)seek(p.t);$('stage'+p.k).scrollIntoView({block:'nearest'})}
+      if(p){if(p.t!==null)seek(p.t);const s=$('stage'+p.k).querySelector('.sheet.text');if(s)s.scrollTop=Math.max(0,s.scrollHeight*p.y/100-s.clientHeight/2);$('stage'+p.k).scrollIntoView({block:'nearest'})}
       drawMarks();report('已回到意见 '+(i+1)+' 的位置，可以追加说明。');
     };
     remove.setAttribute('aria-label','移除意见 '+(i+1));
@@ -332,16 +408,25 @@ $('add').onclick=()=>{
 function fitGoal(){const g=$('goal');g.style.height='auto';g.style.height=(g.scrollHeight+2)+'px'}
 fields.forEach(id=>$(id).oninput=e=>{data[id]=e.target.value;if(id==='goal')fitGoal();changed()});
 $('comment').oninput=changed;
+function fence(t){return '`'.repeat(Math.max(3,...(t.match(/`+/g)||[]).map(s=>s.length+1)))}
 function summary(){
   const names=slots.map(k=>{
-    const item=data[k];return '- '+k+'　'+(item.name||'未命名')+'　'+(item.file|| (item.kind==='sample'?'虚构示例 · 寄样单 SP–0268'+(k==='A'?'，标题审批已通过，说明请关注后续。':'，标题寄出待确认，说明未见揽收，应先核实。'):'未放素材'));
+    const item=data[k];
+    if(item.kind==='text')return '- '+k+'　'+(item.name||'未命名')+'　文字版，'+item.text.split('\n').length+' 行，原文附在下面'+(item.file?'，来自 '+item.file:'');
+    return '- '+k+'　'+(item.name||'未命名')+'　'+(item.file|| (item.kind==='sample'?'虚构示例 · 寄样单 SP–0268'+(k==='A'?'，标题审批已通过，说明请关注后续。':'，标题寄出待确认，说明未见揽收，应先核实。'):'未放素材'));
   });
   const lines=data.notes.map((n,i)=>{
-    const p=n.point;
-    return (i+1)+'. '+place(p)+(p?'　'+p.source+(p.revision!==data[p.k].revision?'（旧版，仅供参考）':''):'')+'　'+n.text;
+    const p=n.point,old=p&&p.revision!==data[p.k].revision;
+    const quote=p?.line&&!old&&data[p.k].kind==='text'?'　「'+[...(data[p.k].text.split('\n')[p.line-1]||'').trim()].slice(0,60).join('')+'」':'';
+    return (i+1)+'. '+place(p)+(p?'　'+p.source+(old?'（旧版，仅供参考）':'')+quote:'')+'　'+n.text;
   });
   if($('comment').value.trim())lines.push('未确认草稿　'+place(target)+'　'+(target?.source||'')+'　'+$('comment').value.trim());
-  return ['# '+(data.project||'未命名项目'),'','## 这轮要判断什么',data.goal||'待确认','','## 两版材料',...names,'','目前选择　'+data.choice,'','## 反馈记录','画面左上为原点，横向和纵向为百分比。时间按分和秒记录。',...(lines.length?lines:['暂无反馈']),'','## 判断依据和下一步',data.next||'待确认','','请按已授权范围处理，先复述要保留和要改的内容。素材需单独提供。只引用可见证据，区分实际观察和待验证的判断。'].join('\n');
+  const part=(title,text)=>text.trim()?['','## '+title,text.trim()]:[];
+  const texts=slots.filter(k=>data[k].kind==='text').flatMap(k=>{const f=fence(data[k].text);return ['','## '+k+' 版原文',f,data[k].text,f]});
+  return ['# '+(data.project||'未命名项目'),...part('做完想得到什么',data.aim),'','## 这轮要判断什么',data.goal||'待确认',...part('不能变的条件和获准范围',data.limits),
+    '','## 两版材料',...names,'','目前选择　'+data.choice,'','## 反馈记录','画面左上为原点，横向和纵向为百分比。时间按分和秒记录，文字按行号记录。',...(lines.length?lines:['暂无反馈']),
+    ...part('已确认的内容和依据',data.evidence),...part('待验证或已推翻',data.verify),'','## 判断依据和下一步',data.next||'待确认',...part('交接',data.handover),...texts,
+    '','请按已授权范围处理，先复述要保留和要改的内容。已确认的内容要改时先说明，新写法另列。只引用可见证据，区分实际观察和待验证的判断。图片和视频需单独提供。'].join('\n');
 }
 function download(name,content,type){
   const a=el('a'),url=URL.createObjectURL(new Blob([content],{type}));
@@ -349,10 +434,10 @@ function download(name,content,type){
 }
 function dateTag(){return new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}
 $('save').onclick=()=>{
-  download('idea-to-pilot-'+dateTag()+'.json',JSON.stringify({...data,draft:$('comment').value,point:target},null,2),'application/json');
-  dirty=false;$('saveState').textContent='已请求保存';report('请在下载目录确认 JSON。素材另存，重新打开时可再选原文件。');
+  download('idea-to-pilot-'+dateTag()+'.json',JSON.stringify({...data,format:FORMAT,draft:$('comment').value,point:target},null,2),'application/json');
+  dirty=false;$('saveState').textContent='已请求保存';report('请在下载目录确认 JSON。文字版和项目记录已存进去，图片和视频另存，重新打开时可再选原文件。');
 };
-$('export').onclick=()=>{download('review-'+dateTag()+'.md','\uFEFF'+summary(),'text/markdown;charset=utf-8');report('已请求导出文字，素材需单独交接。')};
+$('export').onclick=()=>{download('review-'+dateTag()+'.md','\uFEFF'+summary(),'text/markdown;charset=utf-8');report('已请求导出文字，图片和视频需单独交接。')};
 $('copy').onclick=async()=>{
   const text=summary();
   try{await navigator.clipboard.writeText(text);report('文字记录已复制，可粘贴到获准的对话中。')}
@@ -361,20 +446,29 @@ $('copy').onclick=async()=>{
 $('close').onclick=()=>$('manual').close();
 function valid(d){
   const str=(s,n)=>typeof s==='string'&&s.length<=n;
+  const opt=(s,n)=>s===undefined||str(s,n);
   const pos=n=>Number.isSafeInteger(n)&&n>0;
   const pt=p=>p===null||p&&slots.includes(p.k)&&[p.x,p.y].every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&
-      (p.t===null||Number.isFinite(p.t)&&p.t>=0&&p.t<1e8)&&pos(p.revision)&&str(p.source,300);
-  return d?.format==='idea-to-pilot/1'&&str(d.project,120)&&str(d.goal,350)&&str(d.next,2500)&&str(d.draft,2500)&&pt(d.point)&&
-    [...slots,'待判断'].includes(d.choice)&&slots.every(k=>d[k]&&['blank','sample','video','image'].includes(d[k].kind)&&str(d[k].name,90)&&str(d[k].file,300)&&Number.isSafeInteger(d[k].size)&&Number.isSafeInteger(d[k].stamp)&&pos(d[k].revision))&&
+      (p.t===null||Number.isFinite(p.t)&&p.t>=0&&p.t<1e8)&&pos(p.revision)&&str(p.source,300)&&(p.line===undefined||pos(p.line));
+  const slot=s=>s&&['blank','sample','video','image','text'].includes(s.kind)&&str(s.name,90)&&str(s.file,300)&&Number.isSafeInteger(s.size)&&Number.isSafeInteger(s.stamp)&&pos(s.revision)&&
+      opt(s.text,TEXT_MAX)&&(s.kind!=='text'||typeof s.text==='string'&&!!s.text.trim());
+  return ['idea-to-pilot/1',FORMAT].includes(d?.format)&&str(d.project,120)&&str(d.goal,350)&&str(d.next,2500)&&str(d.draft,2500)&&pt(d.point)&&
+    record.every(([id,,n])=>opt(d[id],n))&&[...slots,'待判断'].includes(d.choice)&&slots.every(k=>slot(d[k]))&&
     Array.isArray(d.notes)&&d.notes.length<=300&&d.notes.every(n=>n&&str(n.text,2500)&&pt(n.point));
 }
-function openProject(d){
+function upgrade(d){
+  const x=blank();
+  ['project','goal','next','choice','notes','draft','point',...record.map(r=>r[0])].forEach(id=>{if(d[id]!==undefined)x[id]=d[id]});
+  slots.forEach(k=>{const s=d[k];x[k]={name:s.name,kind:s.kind,file:s.file,size:s.size,stamp:s.stamp,revision:s.revision,text:s.text||''}});
+  return x;
+}
+function openProject(d,note=''){
   pause();slots.forEach(k=>{pending[k]++;release(k)});
   data=d;target=d.point;
   fields.forEach(id=>$(id).value=data[id]);fitGoal();
   $('comment').value=data.draft;$('rate').value='1';slots.forEach(drawSlot);
   clips();choices();drawNotes();drawMarks();loaded();
-  report(slots.some(k=>data[k].file)?'可以重新选择相同的素材来恢复画面。':'');
+  report(note+(slots.some(k=>['image','video'].includes(data[k].kind))?'可以重新选择相同的图片或视频来恢复画面。':''));
 }
 $('clear').onclick=()=>{if(!dirty||confirm('当前未保存的修改会离开本页。仍要新建吗？'))openProject(blank())};
 $('load').onclick=()=>{pause();$('json').click()};
@@ -383,7 +477,7 @@ $('json').onchange=async e=>{
   try{
     if(f.size>5000000)throw Error();
     const d=JSON.parse(await f.text());if(!valid(d))throw Error();
-    if(!dirty||confirm('当前未保存的修改会离开本页。打开所选记录吗？'))openProject(d);
+    if(!dirty||confirm('当前未保存的修改会离开本页。打开所选记录吗？'))openProject(upgrade(d),d.format===FORMAT?'':'这是旧版记录，新增的栏目先留空，保存时会存成新格式。');
   }catch{report('请选本工具保存的有效 JSON，当前记录已保留。')}
 };
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
