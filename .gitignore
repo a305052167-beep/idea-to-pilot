@@ -1,3 +1,4 @@
+# 只跟踪下列发布文件和项目文档，避免把试用数据和本地草稿一起提交。
 *
 !/.gitignore
 !/.gitattributes
@@ -22,4 +23,5 @@
 !/skills/idea-to-pilot/references/pstack/**/*.md
 !/skills/idea-to-pilot/references/pstack/**/*.tsv
 !/tools/
+!/tools/README.md
 !/tools/verify_pstack.py

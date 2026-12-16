@@ -6,4 +6,5 @@
 *.json text eol=lf
 *.py text eol=lf
 *.zip binary
+# 参考副本按文件内容计算校验值。检出时保留原始换行和空白。
 skills/idea-to-pilot/references/pstack/** -text -whitespace
